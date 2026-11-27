@@ -1,39 +1,42 @@
-import { useCallback, useState } from 'react';
-import About from './components/About';
-import Closing from './components/Closing';
-import Features from './components/Features';
+import { useCallback, useEffect, useState } from 'react';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
-import InfoPages from './components/InfoPages';
-import Lightbox from './components/Lightbox';
+import About from './components/About';
 import Navbar, { ScrollProgress } from './components/Navbar';
-import Ticker from './components/Ticker';
-import Workflow from './components/Workflow';
+import TrySprinto from './components/TrySprinto';
+
+const readPage = () => (window.location.hash.startsWith('#try') ? 'try' : 'about');
 
 export default function App() {
-  const [lightbox, setLightbox] = useState(null);
+  const [page, setPage] = useState(readPage);
 
-  const goTo = useCallback((id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  useEffect(() => {
+    const syncPage = () => setPage(readPage());
+    window.addEventListener('hashchange', syncPage);
+    return () => window.removeEventListener('hashchange', syncPage);
   }, []);
 
-  const closeLightbox = useCallback(() => setLightbox(null), []);
+  const goToPage = useCallback((nextPage) => {
+    setPage(nextPage);
+    if (window.location.hash !== `#${nextPage}`) {
+      window.location.hash = nextPage;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   return (
     <div className="site">
       <ScrollProgress />
-      <Navbar goTo={goTo} />
-      <main id="top">
-        <Hero goTo={goTo} />
-        <Ticker />
-        <Workflow onExpand={setLightbox} />
-        <Features />
-        <InfoPages />
-        <About />
-        <Closing />
-      </main>
-      <Footer goTo={goTo} />
-      {lightbox && <Lightbox item={lightbox} onClose={closeLightbox} />}
+      <Navbar page={page} navigate={goToPage} />
+      {page === 'about' ? (
+        <main id="top">
+          <Hero onExplore={() => goToPage('try')} />
+          <About />
+        </main>
+      ) : (
+        <TrySprinto />
+      )}
+      <Footer navigate={goToPage} />
     </div>
   );
 }

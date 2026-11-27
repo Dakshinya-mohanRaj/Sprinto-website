@@ -1,61 +1,49 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import Brand from './Brand';
-import { liveSite } from '../data/content';
 
 const navItems = [
-  { id: 'how', label: 'How it works' },
-  { id: 'features', label: 'Features' },
-  { id: 'pages', label: 'Explore pages' },
-  { id: 'about', label: 'About' },
+  { id: 'about', label: 'About Sprinto' },
+  { id: 'try', label: 'Try Sprinto' },
 ];
 
-export default function Navbar({ goTo }) {
+export default function Navbar({ page, navigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [active, setActive] = useState('top');
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 20);
-      let current = 'top';
-      navItems.forEach(({ id }) => {
-        const section = document.getElementById(id);
-        if (section && section.getBoundingClientRect().top <= 150) current = id;
-      });
-      setActive(current);
-    };
-
+    const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navigate = (event, id) => {
+  const go = (event, id) => {
     event.preventDefault();
     setMenuOpen(false);
-    goTo(id);
+    navigate(id);
   };
 
   return (
     <header className={`nav${scrolled ? ' scrolled' : ''}`}>
-      <Brand showText onClick={(event) => navigate(event, 'top')} />
+      <Brand showText onClick={(event) => go(event, 'about')} />
       <nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">
         {navItems.map((item) => (
           <a
             key={item.id}
-            className={active === item.id ? 'active' : ''}
+            className={page === item.id ? 'active' : ''}
             href={`#${item.id}`}
-            onClick={(event) => navigate(event, item.id)}
+            aria-current={page === item.id ? 'page' : undefined}
+            onClick={(event) => go(event, item.id)}
           >
             {item.label}
           </a>
         ))}
       </nav>
       <div className="nav-actions">
-        <a className="nav-cta" href={liveSite} target="_blank" rel="noreferrer">
-          Open Sprinto <ArrowUpRight size={16} />
-        </a>
+        <button className="nav-cta" onClick={(event) => go(event, 'try')}>
+          Try demo <ArrowRight size={16} />
+        </button>
         <button
           className="menu-btn"
           onClick={() => setMenuOpen((open) => !open)}
