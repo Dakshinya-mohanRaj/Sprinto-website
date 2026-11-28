@@ -3,9 +3,15 @@ import { ArrowRight, Menu, X } from 'lucide-react';
 import Brand from './Brand';
 
 const navItems = [
-  { id: 'about', label: 'About Sprinto' },
+  { id: 'home', label: 'Home' },
+  { id: 'story', label: 'About Sprinto' },
   { id: 'try', label: 'Try Sprinto' },
 ];
+
+const isActive = (page, id) => {
+  if (id === 'try') return ['try', 'student', 'shop'].includes(page);
+  return page === id;
+};
 
 export default function Navbar({ page, navigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -26,14 +32,14 @@ export default function Navbar({ page, navigate }) {
 
   return (
     <header className={`nav${scrolled ? ' scrolled' : ''}`}>
-      <Brand showText onClick={(event) => go(event, 'about')} />
+      <Brand showText onClick={(event) => go(event, 'home')} />
       <nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">
         {navItems.map((item) => (
           <a
             key={item.id}
-            className={page === item.id ? 'active' : ''}
+            className={isActive(page, item.id) ? 'active' : ''}
             href={`#${item.id}`}
-            aria-current={page === item.id ? 'page' : undefined}
+            aria-current={isActive(page, item.id) ? 'page' : undefined}
             onClick={(event) => go(event, item.id)}
           >
             {item.label}
@@ -42,7 +48,7 @@ export default function Navbar({ page, navigate }) {
       </nav>
       <div className="nav-actions">
         <button className="nav-cta" onClick={(event) => go(event, 'try')}>
-          Try demo <ArrowRight size={16} />
+          Try Now <ArrowRight size={16} />
         </button>
         <button
           className="menu-btn"

@@ -1,40 +1,56 @@
+import { ArrowRight } from 'lucide-react';
 import Reveal from './Reveal';
 
-export default function About() {
+export default function About({ onExplore }) {
   return (
     <section className="story-section" id="story">
       <Reveal className="wrap story-inner">
         <div className="story-heading">
-          <div className="eyebrow">The Sprinto story</div>
+          <div className="eyebrow">A REAL CAMPUS PROBLEM. A PRACTICAL SOLUTION.</div>
           <h2>
-            A campus need, <em>turned into a clearer flow.</em>
+            Making Campus Printing <em>Easier for Everyone.</em>
           </h2>
         </div>
         <div className="story-copy">
           <p>
-            Sprinto is a campus printing service designed for students, by students. Its goal is to
-            make printing more convenient, affordable and accessible right from campus.
+            Sprinto is a campus printing platform designed for both students and print shop owners. We
+            built Sprinto to solve a real problem we experienced in our college – long queues,
+            unnecessary waiting time and repetitive manual work at Xerox shops.
           </p>
           <p>
-            We created Sprinto because campus printing should not slow students down. The experience
-            that inspired it came from{' '}
-            <span className="story-placeholder">[add the specific problem or experience that inspired Sprinto]</span>.
-            As engineering students, we saw{' '}
-            <span className="story-placeholder">[add what you experienced as engineering students]</span>.
+            With Sprinto, students can place print orders online, select their printing preferences and
+            collect their prints conveniently. Print shop owners can receive orders with the required
+            printing settings, reducing manual work and making order processing smoother.
           </p>
-          <p>
-            Sprinto was created by{' '}
-            <span className="story-placeholder">[add founder or team names]</span>. We developed the
-            project by{' '}
-            <span className="story-placeholder">[add how the project was planned, built and tested]</span>,
-            focusing on the journey students already know: choosing a document, setting print
-            preferences, reviewing the cost and collecting prints on campus.
+          <p>We turned an everyday campus challenge into a practical digital solution.</p>
+
+          <div className="overview-highlights">
+            <div className="overview-highlight">
+              <h3>For Students:</h3>
+              <p>Order prints online, avoid long queues and save valuable time.</p>
+            </div>
+            <div className="overview-highlight">
+              <h3>For Print Shops:</h3>
+              <p>Receive organized print orders with selected preferences and simplify daily operations.</p>
+            </div>
+          </div>
+
+          <p className="story-tagline">
+            Built from a real campus experience. Designed to make printing better for everyone.
           </p>
-          <p>
-            What we have created so far is a clear product story for students and a representative
-            view for print shops. Verified achievements and milestones can be added here:{' '}
-            <span className="story-placeholder">[add achievements]</span>.
-          </p>
+
+          <div className="shop-cta">
+            <div>
+              <h3>Own a Print Shop?</h3>
+              <p>
+                Discover how Sprinto can simplify your printing operations and make order management
+                easier.
+              </p>
+            </div>
+            <button className="btn primary" onClick={onExplore}>
+              Explore Sprinto <ArrowRight size={16} />
+            </button>
+          </div>
         </div>
       </Reveal>
     </section>

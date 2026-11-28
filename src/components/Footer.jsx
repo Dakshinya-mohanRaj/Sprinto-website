@@ -12,11 +12,11 @@ export default function Footer({ navigate }) {
     <footer className="footer">
       <div className="wrap footer-main">
         <div className="footer-brand">
-          <Brand onClick={(event) => go(event, 'about')} />
+          <Brand onClick={(event) => go(event, 'home')} />
           <p>Campus printing, made simple for students and print shops.</p>
         </div>
         <nav className="footer-nav" aria-label="Footer navigation">
-          <a href="#about" onClick={(event) => go(event, 'about')}>About Sprinto</a>
+          <a href="#story" onClick={(event) => go(event, 'story')}>About Sprinto</a>
           <a href="#try" onClick={(event) => go(event, 'try')}>Try Sprinto</a>
           <a href={liveSite} target="_blank" rel="noreferrer">
             Live ordering site <ArrowUpRight size={14} />

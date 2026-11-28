@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CreditCard, FileText, Printer, Settings2, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CreditCard, FileText, MapPin, Palette, Printer, Settings2, ShieldCheck } from 'lucide-react';
 import Reveal from './Reveal';
 import { demoPricing, sampleDocuments } from '../data/content';
 
@@ -10,17 +10,49 @@ const steps = [
   { id: 'checkout', label: 'Demo checkout' },
 ];
 
+const printTypes = [
+  { id: 'bw', label: 'Black & White' },
+  { id: 'colour', label: 'Colour Print' },
+];
+
+const pickupLocations = [
+  { id: 'shop1', label: 'Xerox Shop 1' },
+  { id: 'shop2', label: 'Xerox Shop 2' },
+];
+
 const money = (value) => `₹${value}`;
+
+function RadioChoice({ name, value, label, checked, onChange }) {
+  const id = `${name}-${value}`;
+
+  return (
+    <label className={checked ? 'radio-option selected' : 'radio-option'} htmlFor={id}>
+      <input
+        id={id}
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={() => onChange(value)}
+      />
+      <span className="radio-label">{label}</span>
+    </label>
+  );
+}
 
 export default function StudentExperience() {
   const [step, setStep] = useState(0);
   const [documentId, setDocumentId] = useState(null);
+  const [printType, setPrintType] = useState('bw');
   const [copies, setCopies] = useState(1);
   const [sides, setSides] = useState('single');
   const [orientation, setOrientation] = useState('portrait');
+  const [pickupLocation, setPickupLocation] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
 
   const document = sampleDocuments.find((item) => item.id === documentId);
+  const printTypeLabel = printTypes.find((item) => item.id === printType)?.label;
+  const pickupLabel = pickupLocations.find((item) => item.id === pickupLocation)?.label || 'Not selected';
   const perCopy =
     (sides === 'double' ? demoPricing.double : demoPricing.single) +
     (orientation === 'landscape' ? demoPricing.landscape : 0);
@@ -30,9 +62,11 @@ export default function StudentExperience() {
   const resetDemo = () => {
     setStep(0);
     setDocumentId(null);
+    setPrintType('bw');
     setCopies(1);
     setSides('single');
     setOrientation('portrait');
+    setPickupLocation(null);
     setConfirmed(false);
   };
 
@@ -123,12 +157,28 @@ export default function StudentExperience() {
               <div className="demo-heading">
                 <div>
                   <div className="eyebrow">Step 02</div>
-                  <h3>Explore print settings</h3>
+                  <h3>Select printing options</h3>
                 </div>
-                <p>Adjust the selections and watch the estimate update.</p>
+                <p>Choose your preferences for this sample print.</p>
               </div>
               <div className="settings-layout">
                 <div className="settings-card">
+                  <div className="setting-block">
+                    <span className="setting-label"><Palette size={15} /> Print type</span>
+                    <div className="radio-row" role="radiogroup" aria-label="Print type">
+                      {printTypes.map((item) => (
+                        <RadioChoice
+                          key={item.id}
+                          name="print-type"
+                          value={item.id}
+                          label={item.label}
+                          checked={printType === item.id}
+                          onChange={setPrintType}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
                   <div className="setting-block">
                     <span className="setting-label"><Printer size={15} /> Number of copies</span>
                     <div className="counter">
@@ -151,56 +201,45 @@ export default function StudentExperience() {
                   </div>
 
                   <div className="setting-block">
-                    <span className="setting-label"><Settings2 size={15} /> Printing type</span>
-                    <div className="choice-row">
-                      <button
-                        className={sides === 'single' ? 'choice selected' : 'choice'}
-                        aria-pressed={sides === 'single'}
-                        onClick={() => setSides('single')}
-                      >
-                        Single-sided
-                      </button>
-                      <button
-                        className={sides === 'double' ? 'choice selected' : 'choice'}
-                        aria-pressed={sides === 'double'}
-                        onClick={() => setSides('double')}
-                      >
-                        Double-sided
-                      </button>
+                    <span className="setting-label"><Settings2 size={15} /> Print sides</span>
+                    <div className="radio-row" role="radiogroup" aria-label="Print sides">
+                      <RadioChoice
+                        name="print-sides"
+                        value="single"
+                        label="Single-sided"
+                        checked={sides === 'single'}
+                        onChange={setSides}
+                      />
+                      <RadioChoice
+                        name="print-sides"
+                        value="double"
+                        label="Double-sided"
+                        checked={sides === 'double'}
+                        onChange={setSides}
+                      />
                     </div>
                   </div>
 
                   <div className="setting-block">
                     <span className="setting-label"><FileText size={15} /> Page orientation</span>
-                    <div className="choice-row">
-                      <button
-                        className={orientation === 'portrait' ? 'choice selected' : 'choice'}
-                        aria-pressed={orientation === 'portrait'}
-                        onClick={() => setOrientation('portrait')}
-                      >
-                        Portrait
-                      </button>
-                      <button
-                        className={orientation === 'landscape' ? 'choice selected' : 'choice'}
-                        aria-pressed={orientation === 'landscape'}
-                        onClick={() => setOrientation('landscape')}
-                      >
-                        Landscape
-                      </button>
+                    <div className="radio-row" role="radiogroup" aria-label="Page orientation">
+                      <RadioChoice
+                        name="page-orientation"
+                        value="portrait"
+                        label="Portrait"
+                        checked={orientation === 'portrait'}
+                        onChange={setOrientation}
+                      />
+                      <RadioChoice
+                        name="page-orientation"
+                        value="landscape"
+                        label="Landscape"
+                        checked={orientation === 'landscape'}
+                        onChange={setOrientation}
+                      />
                     </div>
                   </div>
                 </div>
-
-                <aside className="settings-summary">
-                  <span className="summary-kicker">Live estimate</span>
-                  <h4>{document.name}</h4>
-                  <dl>
-                    <div><dt>Copies</dt><dd>{copies}</dd></div>
-                    <div><dt>Printing</dt><dd>{sides === 'double' ? 'Double-sided' : 'Single-sided'}</dd></div>
-                    <div><dt>Orientation</dt><dd>{orientation === 'portrait' ? 'Portrait' : 'Landscape'}</dd></div>
-                  </dl>
-                  <div className="summary-total"><span>Estimated total</span><b aria-live="polite">{money(total)}</b></div>
-                </aside>
               </div>
             </div>
           )}
@@ -212,8 +251,29 @@ export default function StudentExperience() {
                   <div className="eyebrow">Step 03</div>
                   <h3>Review your order</h3>
                 </div>
-                <p>Check the selections before moving to the simulated checkout.</p>
+                <p>Choose a pickup location and check the selections.</p>
               </div>
+
+              <div className="pickup-section">
+                <div className="pickup-heading">
+                  <span className="setting-label"><MapPin size={15} /> Select Pickup Location</span>
+                  <p>Choose where this demo order will be collected.</p>
+                </div>
+                <div className="pickup-options" role="group" aria-label="Select pickup location">
+                  {pickupLocations.map((item) => (
+                    <button
+                      key={item.id}
+                      className={pickupLocation === item.id ? 'pickup-option selected' : 'pickup-option'}
+                      aria-pressed={pickupLocation === item.id}
+                      onClick={() => setPickupLocation(item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                {!pickupLocation && <p className="pickup-hint">Select a pickup location to continue.</p>}
+              </div>
+
               <div className="order-summary-card">
                 <div className="summary-header">
                   <span className="mini-icon purple"><CreditCard size={17} /></span>
@@ -222,8 +282,10 @@ export default function StudentExperience() {
                 </div>
                 <dl className="summary-list">
                   <div><dt>Sample PDF</dt><dd>{document.name}</dd></div>
+                  <div><dt>Pickup location</dt><dd>{pickupLabel}</dd></div>
+                  <div><dt>Print type</dt><dd>{printTypeLabel}</dd></div>
                   <div><dt>Number of copies</dt><dd>{copies}</dd></div>
-                  <div><dt>Printing type</dt><dd>{sides === 'double' ? 'Double-sided' : 'Single-sided'}</dd></div>
+                  <div><dt>Print sides</dt><dd>{sides === 'double' ? 'Double-sided' : 'Single-sided'}</dd></div>
                   <div><dt>Page orientation</dt><dd>{orientation === 'portrait' ? 'Portrait' : 'Landscape'}</dd></div>
                   <div><dt>Sample price per copy</dt><dd>{money(perCopy)}</dd></div>
                 </dl>
@@ -247,7 +309,7 @@ export default function StudentExperience() {
                   <span className="demo-badge">DEMO CHECKOUT</span>
                   <ShieldCheck size={20} />
                 </div>
-                <h4>No payment gateway is connected</h4>
+                <h4>Demo payment </h4>
                 <p>
                   This screen represents the checkout step in the student journey. It does not
                   collect card, UPI, or personal payment information.
@@ -272,7 +334,11 @@ export default function StudentExperience() {
               <ArrowLeft size={16} /> Back
             </button>
             {step > 0 && step < 3 && (
-              <button className="btn primary" onClick={() => setStep((value) => value + 1)}>
+              <button
+                className="btn primary"
+                onClick={() => setStep((value) => value + 1)}
+                disabled={step === 2 && !pickupLocation}
+              >
                 Continue <ArrowRight size={16} />
               </button>
             )}
